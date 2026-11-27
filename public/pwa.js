@@ -18,6 +18,7 @@
       if (res.ok && (res.headers.get('content-type') || '').includes('json')) state = 'on';
     } catch { /* aucun serveur derrière cette adresse */ }
     document.body.dataset.server = state;
+    window.dispatchEvent(new Event('detecteur:server')); // ui.js met à jour les libellés
     if (state === 'on') return;
     $('serverState').hidden = false;
     const pangram = document.querySelector('input[name="engine"][value="pangram"]');

@@ -67,10 +67,13 @@
   };
 
   function updatePrivacy() {
-    const { mode, text } = PRIVACY[document.querySelector('input[name="engine"]:checked').value];
+    const engine = document.querySelector('input[name="engine"]:checked').value;
+    const { mode, text } = PRIVACY[engine];
+    const rulesOnly = document.body.dataset.server === 'off' && engine === 'local';
     $('privacy').dataset.mode = mode;
-    $('privacyText').textContent = text;
+    $('privacyText').textContent = rulesOnly ? 'Règles seules, dans votre navigateur' : text;
   }
+  window.addEventListener('detecteur:server', updatePrivacy);
   document.querySelectorAll('input[name="engine"]').forEach((radio) => radio.addEventListener('change', updatePrivacy));
   updatePrivacy();
 
@@ -138,8 +141,10 @@
 
   function updateSummary() {
     const engine = document.querySelector('input[name="engine"]:checked').value;
-    $('settingsSummary').textContent = `${langSelect.value.toUpperCase()} · ${ENGINE_NAMES[engine]}`;
+    const rulesOnly = document.body.dataset.server === 'off' && engine === 'local';
+    $('settingsSummary').textContent = `${langSelect.value.toUpperCase()} · ${rulesOnly ? 'Règles' : ENGINE_NAMES[engine]}`;
   }
+  window.addEventListener('detecteur:server', updateSummary);
   langSelect.addEventListener('change', updateSummary);
   document.querySelectorAll('input[name="engine"]').forEach((radio) => radio.addEventListener('change', updateSummary));
   updateSummary();

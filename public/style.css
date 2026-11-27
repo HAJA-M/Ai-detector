@@ -270,7 +270,9 @@ select { min-height: 44px; border-radius: 12px; font: inherit; }
 .server-state + .install-btn { margin-left: 8px; }
 .seg-opt input:disabled + span { opacity: 0.45; cursor: not-allowed; }
 .install-btn { margin-left: auto; min-height: 44px; padding: 0 18px; font-size: 0.9rem; }
-@media (max-width: 899px) { .install-btn { display: none; } } /* sur mobile, le navigateur propose lui-même l'installation */
+/* Sur mobile : le navigateur propose lui-même l'installation, et la pastille « Sans serveur » ne tient pas dans l'en-tête
+   (elle faisait déborder la page) : l'information passe dans le bouton Réglages (« FR · Règles »). */
+@media (max-width: 899px) { .install-btn, .server-state { display: none; } }
 .link { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--muted); font: inherit; font-size: 0.85rem; text-decoration: underline; cursor: pointer; }
 .link:hover { color: var(--ink); }
 
