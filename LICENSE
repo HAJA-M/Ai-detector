@@ -1,0 +1,36 @@
+Détecteur IA
+Copyright (c) 2026 Herijaona Mampionona Ramihajarimanana. Tous droits réservés.
+
+Ce logiciel, son code source, son interface, son nom, son logo et sa documentation sont la
+propriété exclusive de leur auteur. Aucune partie ne peut être copiée, modifiée, traduite,
+distribuée, publiée, hébergée, vendue ni utilisée, en tout ou en partie, sans l'autorisation
+écrite préalable de l'auteur.
+
+La consultation du code source, notamment sur GitHub, n'accorde aucun droit d'utilisation,
+de reproduction ou de réutilisation. L'auteur reste libre de concéder des licences distinctes.
+
+Pour toute demande d'autorisation : contacter l'auteur par le dépôt GitHub.
+
+--------------------------------------------------------------------------------
+
+Detector IA
+Copyright (c) 2026 Herijaona Mampionona Ramihajarimanana. All rights reserved.
+
+This software, its source code, user interface, name, logo and documentation are the exclusive
+property of their author. No part of it may be copied, modified, translated, distributed,
+published, hosted, sold or used, in whole or in part, without the prior written permission of
+the author.
+
+Viewing the source code, including on GitHub, grants no right to use, reproduce or reuse it.
+The author remains free to grant separate licenses.
+
+--------------------------------------------------------------------------------
+
+Composants tiers / Third-party components
+
+Ces composants gardent leur propre licence ; la présente licence ne s'y applique pas.
+
+- Police Manrope : SIL Open Font License 1.1 (fichier public/fonts/LICENSE-Manrope-OFL.txt).
+- Les modèles de détection (Hugging Face), les modèles d'OCR (EasyOCR) et les paquets Node et
+  Python ne sont PAS distribués avec ce dépôt : ils sont téléchargés par l'utilisateur et
+  restent soumis à leurs licences et conditions d'utilisation respectives.

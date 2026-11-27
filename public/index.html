@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <title>Détecteur de texte IA</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23ff9500'/%3E%3Cpath d='M9.5 16.5l4.5 4.5 8.5-9' fill='none' stroke='%23111' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <!-- Application installable (PWA) -->
+  <link rel="manifest" href="manifest.webmanifest">
+  <meta name="theme-color" content="#ff9500">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Détecteur IA">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <link rel="preload" href="fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Aller au contenu</a>
+  <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="shell">
+    <header class="topbar">
+      <div class="pill brand">
+        <span class="dot" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 2.5l8 3.2v6c0 5-3.4 8.7-8 10.8-4.6-2.1-8-5.8-8-10.8v-6z" fill="currentColor"/><path d="M8.6 12l2.4 2.4 4.4-4.6" fill="none" stroke="var(--orange)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </span>
+        <span class="brand-name" aria-label="Détecteur IA">Détecteur<b class="ia">IA</b></span>
+        <span class="brand-note">Une estimation, pas une preuve</span>
+      </div>
+      <button id="settingsOpen" class="btn ghost settings-open" type="button" aria-haspopup="dialog" aria-controls="settings" aria-expanded="false">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+        <span id="settingsSummary">FR · Local</span>
+      </button>
+      <span id="serverState" class="chip server-state" data-mode="remote" hidden title="Le serveur local n'est pas lancé : modèle, OCR, documents et Pangram sont indisponibles.">Sans serveur : estimation par règles</span>
+      <button id="installBtn" class="btn ghost install-btn" type="button" hidden>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/></svg>
+        Installer l'application
+      </button>
+    </header>
+
+    <div id="scrim" class="scrim" hidden></div>
+
+    <!-- Rail de navigation (barre du bas sur mobile) -->
+    <nav class="rail" role="tablist" aria-orientation="vertical" aria-label="Fonctions">
+      <span class="rail-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></svg>
+      </span>
+      <div class="rail-tabs">
+        <button class="tab" role="tab" id="tab-text" aria-selected="true" aria-controls="panel-text" data-label="Texte" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 00-2 2v14a2 2 0 002 2h10a2 2 0 002-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg>
+          <span class="tab-label">Texte</span>
+        </button>
+        <button class="tab" role="tab" id="tab-book" aria-selected="false" aria-controls="panel-book" data-label="Document" tabindex="-1" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21a2 2 0 002 2h13M9 7h6"/></svg>
+          <span class="tab-label">Document</span>
+        </button>
+        <button class="tab" role="tab" id="tab-rewrite" aria-selected="false" aria-controls="panel-rewrite" data-label="Réécrire" tabindex="-1" type="button">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>
+          <span class="tab-label">Réécrire</span>
+        </button>
+      </div>
+    </nav>
+
+    <main id="main" class="stage">
+      <!-- ========== Onglet Texte (grille bento) ========== -->
+      <section id="panel-text" role="tabpanel" aria-labelledby="tab-text" class="bento">
+
+        <!-- Réglages : sur ordinateur ce groupe est transparent (display: contents) ; sur mobile c'est un panneau -->
+        <div id="settings" class="settings">
+        <div class="settings-head">
+          <h2 id="settingsTitle" class="card-title">Réglages</h2>
+          <button id="settingsClose" class="btn ghost" type="button">Fermer</button>
+        </div>
+
+        <article class="card c-engine">
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+            Détecteur
+          </h2>
+          <fieldset class="seg" aria-label="Détecteur utilisé">
+            <legend class="sr-only">Détecteur utilisé</legend>
+            <label class="seg-opt"><input type="radio" name="engine" value="local" checked><span>Local</span></label>
+            <label class="seg-opt"><input type="radio" name="engine" value="pangram"><span>Pangram</span></label>
+          </fieldset>
+          <span id="privacy" class="chip" data-mode="local">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg>
+            <span id="privacyText">Reste sur votre ordinateur</span>
+          </span>
+        </article>
+
+        <article class="card c-lang">
+          <div class="card-row">
+            <h2 class="card-title">Langue du texte</h2>
+            <span id="tier" class="badge"></span>
+          </div>
+          <div id="langChips" class="chips" role="radiogroup" aria-label="Langue du texte"></div>
+          <label for="lang" class="sr-only">Langue du texte (liste)</label>
+          <select id="lang" class="sr-only" tabindex="-1" aria-hidden="true"></select>
+        </article>
+        <p class="settings-note">« Local » garde votre texte sur votre ordinateur ; « Pangram » et « Réécrire » l'envoient à leurs services. Estimation, pas une preuve.</p>
+        </div>
+
+        <article class="card c-hero">
+          <div class="hero-head">
+            <h1 class="hero-title">Détecteur de texte IA</h1>
+            <p class="hero-sub">Collez un texte pour estimer s'il a été écrit par un humain ou par une IA.</p>
+          </div>
+
+          <label for="input" class="sr-only">Texte à analyser</label>
+          <textarea id="input" placeholder="Collez ou écrivez votre texte ici (40 mots minimum)…" spellcheck="false"></textarea>
+
+          <div class="hero-foot">
+            <div class="actions">
+              <button id="importBtn" class="btn ghost" type="button" aria-label="Importer un document (PDF, Word, image…)" title="Importer un document : PDF, Word, image scannée…">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+                <span class="btn-label">Importer</span>
+              </button>
+              <input id="importFile" class="sr-only" type="file" tabindex="-1" aria-hidden="true">
+              <button id="run" class="btn primary" type="button">
+                Analyser
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </button>
+              <button id="clear" class="btn ghost" type="button">Effacer</button>
+            </div>
+            <div class="stats" aria-label="Statistiques du texte">
+              <span id="count" class="count">0 mot</span>
+            </div>
+          </div>
+        </article>
+
+        <aside class="card c-result" data-state="open" aria-live="polite" aria-label="Résultats">
+          <button id="sheetToggle" class="sheet-head" type="button" aria-expanded="true" aria-controls="result">
+            <span class="grab" aria-hidden="true"></span>
+            <span class="sheet-title">Résultat</span>
+            <span id="sheetSummary" class="sheet-summary"></span>
+            <svg class="sheet-chevron" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <h2 class="card-title">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg>
+            Résultat
+          </h2>
+          <p id="notice" class="notice" role="alert" hidden></p>
+
+          <div class="empty">
+            <p class="empty-title">Les résultats apparaîtront ici</p>
+            <p class="muted">Collez un texte, choisissez la langue puis cliquez sur « Analyser ».</p>
+          </div>
+
+          <div id="result" hidden>
+            <div class="verdict">
+              <div id="gauge" class="ring" data-level="human" style="--pct:0">
+                <svg viewBox="0 0 120 120" aria-hidden="true">
+                  <circle class="ring-track" cx="60" cy="60" r="52" pathLength="100"/>
+                  <circle class="ring-bar" cx="60" cy="60" r="52" pathLength="100"/>
+                </svg>
+                <p id="score" class="score"></p>
+              </div>
+              <p id="label" class="verdict-label"></p>
+            </div>
+
+            <h3 class="section">Détail</h3>
+            <ul id="signals" class="signals"></ul>
+
+            <h3 class="section">Texte annoté</h3>
+            <p id="annotated" class="annotated"></p>
+            <p class="muted small">Les passages surlignés sont ceux qui ressemblent le plus à de l'IA.</p>
+          </div>
+        </aside>
+
+        <article class="card c-history">
+          <div class="card-row">
+            <h2 class="card-title">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+              Dernières analyses
+            </h2>
+            <button id="historyClear" class="link" type="button" hidden>Vider</button>
+          </div>
+          <ul id="history" class="history"></ul>
+          <p id="historyEmpty" class="muted small">Aucune analyse pour l'instant. Seuls le score, la langue et le nombre de mots sont gardés, jamais le texte.</p>
+        </article>
+
+      </section>
+
+      <!-- ========== Onglet Livre ========== -->
+      <section id="panel-book" role="tabpanel" aria-labelledby="tab-book" class="card panel" hidden>
+        <h2 class="panel-title">Analyser un document</h2>
+        <p class="muted">Envoyez n'importe quel document : PDF, Word (.docx), OpenDocument (.odt), PowerPoint (.pptx), Excel (.xlsx), RTF, EPUB, HTML, Markdown ou fichier texte. La langue est celle choisie dans l'onglet Texte. Un livre entier prend environ 1 à 3 minutes. L'analyse reste sur votre ordinateur.</p>
+
+        <div id="drop" class="drop">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 001 1h14a1 1 0 001-1v-3"/></svg>
+          <p class="drop-title">Glissez un document ici</p>
+          <p class="muted small">ou</p>
+          <label class="btn ghost file-btn" for="bookFile">Choisir un document</label>
+          <input id="bookFile" class="sr-only" type="file">
+          <p id="bookFileName" class="muted small" aria-live="polite">Aucun fichier choisi</p>
+          <p class="muted small">Les anciens .doc, .xls et .ppt, les images et les PDF scannés (sans texte) ne peuvent pas être lus : enregistrez-les en .docx ou en PDF avec texte.</p>
+        </div>
+
+        <div class="actions end">
+          <button id="bookRun" class="btn primary" type="button">Analyser le document</button>
+        </div>
+        <p id="bookStatus" class="muted" role="status"></p>
+
+        <div id="bookResult" hidden>
+          <p id="bookSummary" class="big"></p>
+          <p id="bookDetail" class="muted"></p>
+          <div id="strip" class="strip" role="img" aria-label="Score IA par extrait, du début à la fin du document"></div>
+          <p class="muted small">Chaque barre est un extrait, du début à la fin du document. Plus elle est haute, plus le modèle y voit de l'IA.</p>
+          <h3 class="section">Passages les plus suspects</h3>
+          <ol id="bookTop" class="top"></ol>
+        </div>
+      </section>
+
+      <!-- ========== Onglet Réécrire ========== -->
+      <section id="panel-rewrite" role="tabpanel" aria-labelledby="tab-rewrite" class="card panel" hidden>
+        <h2 class="panel-title">Réécrire selon mes consignes</h2>
+        <p class="notice info">Fonction facultative : elle demande une <b>clé API Claude</b> et envoie le texte à Anthropic.</p>
+        <p class="muted">Le texte de l'onglet Texte est réécrit en gardant le sens. Les passages surlignés après « Analyser » sont réécrits en priorité ; sans analyse, tout le texte l'est.</p>
+
+        <label for="styleNotes" class="label">Vos consignes</label>
+        <textarea id="styleNotes" class="field-area" maxlength="1000" placeholder="Ex. : plus direct, phrases plus courtes, ton d'entreprise malgache, sans formules toutes faites…"></textarea>
+
+        <div class="rewrite-bar">
+          <fieldset class="seg" aria-label="Portée de la réécriture">
+            <legend class="sr-only">Portée</legend>
+            <label class="seg-opt"><input type="radio" name="scope" value="flagged" checked><span>Passages surlignés</span></label>
+            <label class="seg-opt"><input type="radio" name="scope" value="all"><span>Tout le texte</span></label>
+          </fieldset>
+          <button id="rewriteRun" class="btn primary" type="button">Réécrire</button>
+        </div>
+        <p id="rewriteStatus" class="muted" role="status"></p>
+
+        <div id="rewriteResult" hidden>
+          <label for="rewriteOut" class="label">Résultat</label>
+          <textarea id="rewriteOut" class="field-area tall" readonly></textarea>
+          <div class="actions end">
+            <button id="rewriteCopy" class="btn ghost" type="button">Copier</button>
+            <button id="rewriteUse" class="btn primary" type="button">Utiliser ce texte</button>
+          </div>
+          <p class="muted small">Relisez toujours le résultat : vérifiez que le sens, les chiffres et les noms sont inchangés.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <p>« Local » garde votre texte sur votre ordinateur ; « Pangram » et « Réécrire » l'envoient à leurs services.</p>
+    <p>Estimation, pas une preuve : ne l'utilisez jamais seul pour accuser quelqu'un.</p>
+  </footer>
+
+  <script src="languages.js"></script>
+  <script src="analyzer.js"></script>
+  <script src="app.js"></script>
+  <script src="book.js"></script>
+  <script src="reecrire.js"></script>
+  <script src="ui.js"></script>
+  <script src="pwa.js"></script>
+</body>
+</html>

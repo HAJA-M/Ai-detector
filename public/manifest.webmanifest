@@ -1,0 +1,23 @@
+{
+  "name": "Détecteur de texte IA",
+  "short_name": "Détecteur IA",
+  "description": "Estimez si un texte ou un document a été écrit par un humain ou par une IA, en français, en anglais et dans 8 autres langues.",
+  "lang": "fr",
+  "dir": "ltr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ecece9",
+  "theme_color": "#ff9500",
+  "categories": ["productivity", "utilities", "education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Analyser un texte", "short_name": "Texte", "url": "./?tab=text", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Analyser un document", "short_name": "Document", "url": "./?tab=document", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ]
+}
